@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLE — Krosovka Do'koni</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f4f0;
+      --accent: #e8ff00;
+      --gray: #1e1e1e;
+      --mid: #2e2e2e;
+      --text-muted: #888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s;
+    }
+    .cursor.big { width: 40px; height: 40px; opacity: 0.4; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 2rem;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e1e;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 4px;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .cart-icon {
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      border-radius: 30px;
+      padding: 8px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s;
+    }
+    .cart-icon:hover { transform: scale(1.05); }
+    .cart-badge {
+      background: var(--black);
+      color: var(--accent);
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 6rem 2rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, #1a1a00 0%, #0a0a0a 60%);
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(232,255,0,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(232,255,0,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--black);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 10vw, 120px);
+      line-height: 0.9;
+      letter-spacing: 2px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+      -webkit-text-stroke: 0px;
+    }
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 400px;
+      animation: fadeUp 0.6s ease 0.2s both;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      border-radius: 4px;
+      padding: 14px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(232,255,0,0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 14px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: border-color 0.2s, color 0.2s;
+      text-decoration: none;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-visual {
+      position: absolute;
+      right: -4%;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 340px;
+      line-height: 1;
+      opacity: 0.12;
+      animation: float 4s ease-in-out infinite;
+      z-index: 1;
+      user-select: none;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(-50%) rotate(-8deg); }
+      50% { transform: translateY(-54%) rotate(-6deg); }
+    }
+
+    /* TICKER */
+    .ticker {
+      background: var(--accent);
+      color: var(--black);
+      padding: 10px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      animation: ticker 18s linear infinite;
+      gap: 0;
+    }
+    .ticker-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+      padding: 0 2rem;
+    }
+    .ticker-dot { opacity: 0.4; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* FILTERS */
+    .filters {
+      display: flex;
+      gap: 8px;
+      padding: 2.5rem 2rem 1rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      background: var(--gray);
+      color: var(--text-muted);
+      border: 1px solid #2e2e2e;
+      border-radius: 2px;
+      padding: 8px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: none;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: var(--white); border-color: #555; }
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--black);
+      border-color: var(--accent);
+    }
+
+    /* SECTION */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 2rem 1.5rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 42px;
+      letter-spacing: 2px;
+    }
+    .section-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* PRODUCTS */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      padding: 0 2rem 4rem;
+      background: #1a1a1a;
+    }
+    .product-card {
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      transition: background 0.2s;
+    }
+    .product-card:hover { background: #111; }
+    .product-img {
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 110px;
+      background: var(--gray);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .product-img { transform: scale(1.04); }
+    .product-badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--accent);
+      color: var(--black);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+    .product-badge.sale { background: #ff3b3b; color: white; }
+    .product-info { padding: 1.2rem; }
+    .product-brand {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .product-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .product-sizes {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .size-tag {
+      border: 1px solid #2e2e2e;
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 2px;
+      cursor: none;
+      transition: all 0.15s;
+    }
+    .size-tag:hover, .size-tag.selected {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .product-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      color: var(--white);
+    }
+    .product-price .old {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+      margin-right: 6px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .add-cart-btn {
+      background: transparent;
+      border: 1px solid #333;
+      color: var(--white);
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .add-cart-btn:hover, .add-cart-btn.added {
+      background: var(--accent);
+      color: var(--black);
+      border-color: var(--accent);
+    }
+
+    /* BANNER */
+    .promo-banner {
+      margin: 0 2rem 4rem;
+      background: var(--gray);
+      border-radius: 4px;
+      padding: 3rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+    }
+    .promo-bg {
+      position: absolute;
+      right: -40px; top: -40px;
+      font-size: 200px;
+      opacity: 0.05;
+      transform: rotate(-15deg);
+    }
+    .promo-text { position: relative; z-index: 2; }
+    .promo-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .promo-h {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+    .promo-sub { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
+
+    /* CART DRAWER */
+    .cart-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 800;
+      backdrop-filter: blur(4px);
+    }
+    .cart-overlay.open { display: flex; justify-content: flex-end; }
+    .cart-drawer {
+      background: var(--gray);
+      width: 420px;
+      max-width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      animation: slideLeft 0.3s ease;
+      border-left: 1px solid #2e2e2e;
+    }
+    @keyframes slideLeft {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    .cart-head-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+    .cart-close {
+      background: #2e2e2e;
+      border: none;
+      color: var(--white);
+      width: 36px; height: 36px;
+      border-radius: 2px;
+      font-size: 18px;
+      cursor: none;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .cart-close:hover { background: var(--accent); color: var(--black); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+    .cart-empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+    }
+    .cart-empty-icon { font-size: 48px; margin-bottom: 1rem; }
+    .cart-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid #2a2a2a;
+      align-items: center;
+    }
+    .cart-item-img {
+      width: 72px; height: 72px;
+      background: var(--mid);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-brand { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+    .cart-item-name { font-size: 14px; font-weight: 600; margin: 2px 0; }
+    .cart-item-size { font-size: 11px; color: var(--text-muted); }
+    .cart-item-price { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); margin-top: 4px; }
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: none;
+      transition: color 0.15s;
+    }
+    .cart-item-remove:hover { color: #ff3b3b; }
+    .cart-footer {
+      padding: 1.5rem;
+      border-top: 1px solid #2e2e2e;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2rem;
+    }
+    .cart-total-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .cart-total-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 2px;
+      color: var(--accent);
+    }
+    .checkout-btn {
+      width: 100%;
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      padding: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: none;
+      transition: box-shadow 0.2s;
+    }
+    .checkout-btn:hover {
+      box-shadow: 0 0 30px rgba(232,255,0,0.4);
+    }
+
+    /* SUCCESS */
+    .order-success {
+      display: none;
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+    .order-success.show { display: block; }
+    .success-emoji { font-size: 64px; margin-bottom: 1rem; }
+    .success-h {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .success-p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+    /* FOOTER */
+    footer {
+      background: #050505;
+      border-top: 1px solid #1e1e1e;
+      padding: 3rem 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2rem;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 4px;
+      margin-bottom: 0.8rem;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-sub { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+    .footer-col h4 {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 8px; }
+    .footer-col ul li a {
+      color: #555;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.15s;
+    }
+    .footer-col ul li a:hover { color: var(--accent); }
+    .footer-bottom {
+      text-align: center;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid #1a1a1a;
+      color: #444;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 72px; }
+      .hero-visual { font-size: 160px; right: -10%; opacity: 0.08; }
+      footer { grid-template-columns: 1fr; }
+      .promo-banner { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .cart-drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SOLE<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#products">Mahsulotlar</a></li>
+    <li><a href="#brands">Brendlar</a></li>
+    <li><a href="#sale">Aksiya</a></li>
+    <li><a href="#about">Biz haqimizda</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-icon" onclick="openCart()">
+      🛒 Savat
+      <div class="cart-badge" id="cartBadge">0</div>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Yangi kolleksiya — 2025</div>
+    <h1>STEP<br><em>BOLD.</em></h1>
+    <p class="hero-sub">Dunyoning eng mashhur krosovkalari endi Toshkentda. Original. Sifatli. Stilish.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">Kollekciyani ko'rish</a>
+      <a href="#sale" class="btn-outline">Aksiyalar</a>
+    </div>
+  </div>
+  <div class="hero-visual">👟</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="tickerInner"></div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products" style="padding-top: 4rem;">
+  <div class="filters" id="filters">
+    <button class="filter-btn active" onclick="filterProducts('all', this)">Barchasi</button>
+    <button class="filter-btn" onclick="filterProducts('nike', this)">Nike</button>
+    <button class="filter-btn" onclick="filterProducts('adidas', this)">Adidas</button>
+    <button class="filter-btn" onclick="filterProducts('jordan', this)">Jordan</button>
+    <button class="filter-btn" onclick="filterProducts('newbalance', this)">New Balance</button>
+    <button class="filter-btn" onclick="filterProducts('puma', this)">Puma</button>
+    <button class="filter-btn" onclick="filterProducts('sale', this)">🔥 Aksiya</button>
+  </div>
+  <div class="section-header">
+    <div class="section-title">MAHSULOTLAR</div>
+    <div class="section-count" id="productCount">18 ta model</div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- PROMO BANNER -->
+<section id="sale" style="padding-top: 2rem;">
+  <div class="promo-banner">
+    <div class="promo-bg">🔥</div>
+    <div class="promo-text">
+      <div class="promo-label">Cheklangan taklif</div>
+      <div class="promo-h">30% CHEGIRMA<br>BARCHA ADIDASLARGA</div>
+      <div class="promo-sub">Faqat bu hafta. Ulguring!</div>
+    </div>
+    <a href="#" class="btn-primary" onclick="filterProductsById('adidas')">Adidas ko'rish →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">SOLE<span>.</span></div>
+    <div class="footer-sub">Toshkent, O'zbekiston.<br>Original krosovkalar do'koni.<br>+998 90 123 45 67</div>
+  </div>
+  <div class="footer-col">
+    <h4>Do'kon</h4>
+    <ul>
+      <li><a href="#">Yangi kelganlar</a></li>
+      <li><a href="#">Erkaklar</a></li>
+      <li><a href="#">Ayollar</a></li>
+      <li><a href="#">Bolalar</a></li>
+      <li><a href="#">Aksiyalar</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Yordam</h4>
+    <ul>
+      <li><a href="#">Yetkazib berish</a></li>
+      <li><a href="#">Qaytarish</a></li>
+      <li><a href="#">O'lcham jadvali</a></li>
+      <li><a href="#">Bog'lanish</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">© 2025 SOLE. Barcha huquqlar himoyalangan.</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="handleOverlay(event)">
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-head">
+      <div class="cart-head-title">SAVATCHA</div>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItemsEl"></div>
+    <div class="cart-footer" id="cartFooterEl"></div>
+    <div class="order-success" id="orderSuccess">
+      <div class="success-emoji">✅</div>
+      <div class="success-h">BUYURTMA QABUL!</div>
+      <p class="success-p">Tez orada operatorimiz siz bilan bog'lanadi. Yetkazib berish 1-3 kun ichida.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.addEventListener('mousedown', () => cursor.classList.add('big'));
+  document.addEventListener('mouseup', () => cursor.classList.remove('big'));
+
+  // Ticker
+  const tickerItems = ['ORIGINAL KROSOVKALAR','TOSHKENTDA YETKAZIB BERISH','30 KUNLIK QAYTARISH','100% ORIGINAL KAFOLAT','YANGI KOLLEKSIYA 2025'];
+  const ticker = document.getElementById('tickerInner');
+  const allItems = [...tickerItems, ...tickerItems];
+  ticker.innerHTML = allItems.map(t => `<span class="ticker-item">${t} <span class="ticker-dot">✦</span></span>`).join('');
+
+  // Products data
+  const products = [
+    { id:1,  brand:'Nike',        name:'Air Max 270',        price:1890000, emoji:'👟', cat:'nike',       sizes:['39','40','41','42','43'], badge:'Yangi' },
+    { id:2,  brand:'Nike',        name:'Air Force 1 Low',    price:1650000, emoji:'👟', cat:'nike',       sizes:['38','39','40','41','42','43','44'] },
+    { id:3,  brand:'Nike',        name:'Dunk Low Retro',     price:2100000, emoji:'👟', cat:'nike',       sizes:['40','41','42','43'], badge:'Hit' },
+    { id:4,  brand:'Nike',        name:'React Infinity Run', price:1750000, emoji:'👟', cat:'nike',       sizes:['39','40','41','42','43','44'] },
+    { id:5,  brand:'Adidas',      name:'Ultraboost 22',      price:1590000, oldPrice:2270000, emoji:'👟', cat:'adidas', sizes:['38','39','40','41','42','43'], badge:'Sale', sale:true },
+    { id:6,  brand:'Adidas',      name:'Stan Smith',         price:980000,  oldPrice:1400000, emoji:'👟', cat:'adidas', sizes:['38','39','40','41','42','43','44'], badge:'Sale', sale:true },
+    { id:7,  brand:'Adidas',      name:'Samba OG',           price:1450000, oldPrice:2070000, emoji:'👟', cat:'adidas', sizes:['39','40','41','42','43'], badge:'Sale', sale:true },
+    { id:8,  brand:'Adidas',      name:'NMD R1',             price:1320000, oldPrice:1885000, emoji:'👟', cat:'adidas', sizes:['40','41','42','43','44'], badge:'Sale', sale:true },
+    { id:9,  brand:'Jordan',      name:'Air Jordan 1 High',  price:2450000, emoji:'👟', cat:'jordan',    sizes:['40','41','42','43','44'], badge:'Exclusive' },
+    { id:10, brand:'Jordan',      name:'Air Jordan 4 Retro', price:2890000, emoji:'👟', cat:'jordan',    sizes:['40','41','42','43'], badge:'Exclusive' },
+    { id:11, brand:'Jordan',      name:'Air Jordan 11',      price:3100000, emoji:'👟', cat:'jordan',    sizes:['41','42','43','44'], badge:'Yangi' },
+    { id:12, brand:'New Balance', name:'990v5',              price:1980000, emoji:'👟', cat:'newbalance', sizes:['39','40','41','42','43','44'] },
+    { id:13, brand:'New Balance', name:'550 White Green',    price:1450000, emoji:'👟', cat:'newbalance', sizes:['38','39','40','41','42','43'], badge:'Yangi' },
+    { id:14, brand:'New Balance', name:'327',                price:1290000, emoji:'👟', cat:'newbalance', sizes:['39','40','41','42','43'] },
+    { id:15, brand:'Puma',        name:'Suede Classic XXI',  price:890000,  emoji:'👟', cat:'puma',       sizes:['38','39','40','41','42','43','44'] },
+    { id:16, brand:'Puma',        name:'RS-X Reinvention',   price:1120000, emoji:'👟', cat:'puma',       sizes:['39','40','41','42','43'] },
+    { id:17, brand:'Nike',        name:'Pegasus 40',         price:1550000, emoji:'👟', cat:'nike',       sizes:['39','40','41','42','43','44'] },
+    { id:18, brand:'Adidas',      name:'Gazelle Bold',       price:1180000, oldPrice:1685000, emoji:'👟', cat:'adidas', sizes:['38','39','40','41','42'], badge:'Sale', sale:true },
+  ];
+
+  let cart = [];
+  let selectedSizes = {};
+  let currentFilter = 'all';
+
+  function formatPrice(p) {
+    return (p / 1000000).toFixed(2).replace('.', ',') + ' mln so\'m';
+  }
+
+  function renderProducts(filter) {
+    const grid = document.getElementById('productsGrid');
+    const filtered = filter === 'all' ? products :
+                     filter === 'sale' ? products.filter(p => p.sale) :
+                     products.filter(p => p.cat === filter);
+    document.getElementById('productCount').textContent = filtered.length + ' ta model';
+
+    grid.innerHTML = filtered.map(p => {
+      const sel = selectedSizes[p.id] || p.sizes[0];
+      return `<div class="product-card">
+        <div class="product-img">
+          ${p.badge ? `<div class="product-badge ${p.sale ? 'sale' : ''}">${p.badge}</div>` : ''}
+          ${p.emoji}
+        </div>
+        <div class="product-info">
+          <div class="product-brand">${p.brand}</div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-sizes">
+            ${p.sizes.map(s => `<span class="size-tag ${s===sel?'selected':''}" onclick="selectSize(${p.id},'${s}',this)">${s}</span>`).join('')}
+          </div>
+          <div class="product-footer">
+            <div class="product-price">
+              ${p.oldPrice ? `<span class="old">${formatPrice(p.oldPrice)}</span>` : ''}
+              ${formatPrice(p.price)}
+            </div>
+            <button class="add-cart-btn" id="cardbtn-${p.id}" onclick="addToCart(${p.id})">+ SAVAT</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function selectSize(pid, size, el) {
+    selectedSizes[pid] = size;
+    const card = el.closest('.product-card');
+    card.querySelectorAll('.size-tag').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function filterProducts(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts(cat);
+  }
+
+  function filterProductsById(cat) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.textContent.toLowerCase() === cat);
+    });
+    renderProducts(cat);
+    document.getElementById('products').scrollIntoView({behavior:'smooth'});
+    return false;
+  }
+
+  function addToCart(pid) {
+    const p = products.find(x => x.id === pid);
+    const size = selectedSizes[pid] || p.sizes[0];
+    const existing = cart.find(c => c.id === pid && c.size === size);
+    if (existing) { existing.qty++; }
+    else { cart.push({ ...p, size, qty: 1 }); }
+    updateBadge();
+    const btn = document.getElementById('cardbtn-' + pid);
+    if (btn) {
+      btn.textContent = '✓ QOSHILDI';
+      btn.classList.add('added');
+      setTimeout(() => { btn.textContent = '+ SAVAT'; btn.classList.remove('added'); }, 1500);
+    }
+  }
+
+  function updateBadge() {
+    document.getElementById('cartBadge').textContent = cart.reduce((s,c) => s+c.qty, 0);
+  }
+
+  function openCart() {
+    document.getElementById('cartOverlay').classList.add('open');
+    renderCart();
+  }
+
+  function closeCart() {
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('orderSuccess').classList.remove('show');
+    document.getElementById('cartItemsEl').style.display = '';
+    document.getElementById('cartFooterEl').style.display = '';
+  }
+
+  function handleOverlay(e) {
+    if (e.target === document.getElementById('cartOverlay')) closeCart();
+  }
+
+  function removeFromCart(idx) {
+    cart.splice(idx, 1);
+    updateBadge();
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cartItemsEl');
+    const footer = document.getElementById('cartFooterEl');
+    if (cart.length === 0) {
+      el.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">👟</div><p>Savatcha bo'sh.<br>Ajoyib krosovkalar tanlang!</p></div>`;
+      footer.innerHTML = '';
+      return;
+    }
+    el.innerHTML = cart.map((item, i) => `
+      <div class="cart-item">
+        <div class="cart-item-img">${item.emoji}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-brand">${item.brand}</div>
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-size">O'lcham: ${item.size} · Soni: ${item.qty}</div>
+          <div class="cart-item-price">${formatPrice(item.price * item.qty)}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${i})">✕</button>
+      </div>
+    `).join('');
+
+    const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+    footer.innerHTML = `
+      <div class="cart-total">
+        <span class="cart-total-label">Jami summa</span>
+        <span class="cart-total-price">${formatPrice(total)}</span>
+      </div>
+      <button class="checkout-btn" onclick="placeOrder()">BUYURTMA BERISH →</button>
+    `;
+  }
+
+  function placeOrder() {
+    cart = [];
+    updateBadge();
+    renderProducts(currentFilter);
+    document.getElementById('cartItemsEl').style.display = 'none';
+    document.getElementById('cartFooterEl').style.display = 'none';
+    document.getElementById('orderSuccess').classList.add('show');
+  }
+
+  renderProducts('all');
+</script>
+</body>
+</html>
